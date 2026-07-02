@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import LandingCatalogBento from "./components/LandingCatalogBento";
@@ -11,17 +12,23 @@ import MobileCategoryNav from "./components/MobileCategoryNav";
 import PremiumProductCard from "./components/PremiumProductCard";
 import HeroBackgroundSlideshow from "./components/HeroBackgroundSlideshow";
 import SiteLogo from "./components/SiteLogo";
-import PopupForm, {
+import {
   LEAD_POPUP_DELAY_MS_FIRST,
   LEAD_POPUP_DELAY_MS_SECOND,
   markLeadPopupDismissedForSession,
   shouldSkipLeadAutoOpen,
 } from "./components/PopupForm";
-import ProductImageLightbox from "./components/ProductImageLightbox";
 import type { LandingData, LandingProductItem } from "../lib/fetchLandingData";
 import { resolveCatalogVisual } from "../lib/industryStockImages";
 import { collectHeroSlideshowImages } from "../lib/heroSlideshowImages";
 import { slugForCategoryName } from "../lib/uniformRoutes";
+
+const PopupForm = dynamic(() => import("./components/PopupForm"), { ssr: false });
+const ProductImageLightbox = dynamic(() => import("./components/ProductImageLightbox"), {
+  ssr: false,
+});
+
+const INITIAL_PRODUCT_BATCH = 16;
 
 const fallbackProducts: LandingProductItem[] = [
   { sku: "SU-CH-001", name: "Chef Coat Pro", category: "Catering", active: true },
@@ -122,6 +129,7 @@ export default function HomeClient({
     null,
   );
   const [catalogCategory, setCatalogCategory] = useState("All");
+  const [visibleProductCount, setVisibleProductCount] = useState(INITIAL_PRODUCT_BATCH);
 
   useEffect(() => {
     const openIfAllowed = () => {
@@ -166,6 +174,15 @@ export default function HomeClient({
     );
   }, [catalogCategory, products]);
 
+  useEffect(() => {
+    setVisibleProductCount(INITIAL_PRODUCT_BATCH);
+  }, [catalogCategory]);
+
+  const displayedProducts = useMemo(
+    () => filteredProducts.slice(0, visibleProductCount),
+    [filteredProducts, visibleProductCount],
+  );
+
   const navItems = catalogCategories.length > 0 ? catalogCategories : DEFAULT_NAV;
   const waDigits = whatsappHref(storefront.whatsapp, storefront.phone);
   const waLink = waDigits ? `https://wa.me/${waDigits}` : null;
@@ -174,10 +191,7 @@ export default function HomeClient({
     storefront.business_name?.trim() || "Star Uniform";
   const addressLine =
     storefront.address?.trim() || CANONICAL_ADDRESS_TEXT;
-  const heroSlideshowImages = useMemo(
-    () => collectHeroSlideshowImages(catalogueCards, products, catalogCategories),
-    [catalogueCards, products, catalogCategories],
-  );
+  const heroSlideshowImages = useMemo(() => collectHeroSlideshowImages(), []);
 
   function selectNavCategory(name: string) {
     const slug = slugForCategoryName(name);
@@ -459,7 +473,7 @@ export default function HomeClient({
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-6 lg:grid-cols-3 lg:gap-10">
-              {filteredProducts.map((product, index) => {
+              {displayedProducts.map((product, index) => {
                 const imageLabel = product.category
                   ? `${product.category} — ${product.sku}`
                   : product.sku;
@@ -483,6 +497,21 @@ export default function HomeClient({
                 );
               })}
             </div>
+            {visibleProductCount < filteredProducts.length ? (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleProductCount((n) =>
+                      Math.min(n + INITIAL_PRODUCT_BATCH, filteredProducts.length),
+                    )
+                  }
+                  className="rounded-full border border-outline-variant/60 bg-surface-container/50 px-8 py-3 text-sm font-bold uppercase tracking-widest text-on-surface transition-colors hover:border-primary hover:text-primary"
+                >
+                  Load more products ({filteredProducts.length - visibleProductCount} remaining)
+                </button>
+              </div>
+            ) : null}
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 
 const SLIDE_MS = 5500;
 
@@ -13,6 +14,7 @@ export default function HeroBackgroundSlideshow({
 }: HeroBackgroundSlideshowProps) {
   const slides = images.length > 0 ? images : [];
   const [index, setIndex] = useState(0);
+  const [mountedSlides, setMountedSlides] = useState<Set<number>>(() => new Set([0]));
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -22,23 +24,38 @@ export default function HeroBackgroundSlideshow({
     return () => window.clearInterval(id);
   }, [slides.length]);
 
+  useEffect(() => {
+    if (slides.length === 0) return;
+    setMountedSlides((prev) => {
+      const next = new Set(prev);
+      next.add(index);
+      next.add((index + 1) % slides.length);
+      return next;
+    });
+  }, [index, slides.length]);
+
+  const visibleSlides = useMemo(
+    () => slides.map((src, i) => ({ src, i })).filter(({ i }) => mountedSlides.has(i)),
+    [slides, mountedSlides],
+  );
+
   if (slides.length === 0) return null;
 
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
-      {slides.map((src, i) => (
+      {visibleSlides.map(({ src, i }) => (
         <div
           key={`${src}-${i}`}
           className={`hero-slide absolute inset-0 ${i === index ? "hero-slide-active" : ""}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={src}
             alt=""
-            className="hero-slide-img h-full w-full"
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : "auto"}
-            decoding="async"
+            fill
+            sizes="100vw"
+            quality={72}
+            priority={i === 0}
+            className="hero-slide-img object-cover"
           />
         </div>
       ))}

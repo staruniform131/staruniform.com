@@ -201,6 +201,11 @@
   }
 }
 
+.product-card-hover {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
 .product-card-hover:hover {
   transform: translateY(-4px);
 }
