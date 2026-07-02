@@ -224,14 +224,14 @@ export default function HomeClient({
 
   return (
     <div className="premium-shell min-h-dvh">
-      <nav className="premium-nav-bar fixed top-0 z-50 flex w-full max-w-full items-center justify-between gap-2 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-6 md:px-8 md:py-4">
-        <Link href="/" className="flex min-w-0 items-center gap-2">
+      <nav className="premium-nav-bar fixed top-0 z-50 grid w-full max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-3 md:px-6 lg:px-8 md:py-4">
+        <Link href="/" className="flex min-w-0 items-center gap-2 justify-self-start">
           <SiteLogo />
-          <div className="min-w-0 max-w-[min(9rem,38vw)] shrink font-headline text-base font-bold tracking-tighter text-on-surface sm:max-w-none sm:text-xl md:text-2xl">
+          <div className="min-w-0 max-w-[min(7.5rem,32vw)] shrink font-headline text-sm font-bold tracking-tighter text-on-surface sm:max-w-[9rem] sm:text-base md:max-w-[10rem] lg:max-w-none lg:text-xl xl:text-2xl">
             <span className="block truncate">{brandName}</span>
           </div>
         </Link>
-        <div className="hidden md:flex items-center gap-6 xl:gap-8">
+        <div className="hidden min-w-0 items-center justify-center gap-3 md:flex lg:gap-5 xl:gap-8">
           {navItems.map((name) => {
             const active =
               catalogCategory !== "All" &&
@@ -243,8 +243,8 @@ export default function HomeClient({
                 onClick={() => selectNavCategory(name)}
                 className={
                   active
-                    ? "text-primary border-b-2 border-primary pb-1 font-label text-[0.75rem] uppercase tracking-widest transition-all duration-300"
-                    : "text-on-surface/70 hover:text-on-surface font-label text-[0.75rem] uppercase tracking-widest hover:bg-surface-container-high transition-all duration-300 px-2 py-1 rounded"
+                    ? "shrink-0 whitespace-nowrap text-primary border-b-2 border-primary pb-1 font-label text-[0.65rem] uppercase tracking-widest transition-all duration-300 lg:text-[0.75rem]"
+                    : "shrink-0 whitespace-nowrap text-on-surface/70 hover:text-on-surface font-label text-[0.65rem] uppercase tracking-widest hover:bg-surface-container-high transition-all duration-300 px-1.5 py-1 rounded lg:px-2 lg:text-[0.75rem]"
                 }
               >
                 {name}
@@ -252,52 +252,48 @@ export default function HomeClient({
             );
           })}
         </div>
-        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-3">
+        <div className="flex shrink-0 flex-nowrap items-center justify-self-end gap-1 sm:gap-1.5 lg:gap-2">
           <Link
             href="/custom-orders"
-            className="touch-manipulation inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-2 font-label text-[9px] font-bold uppercase tracking-widest text-primary ring-1 ring-primary/20 transition-all hover:bg-primary/20 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:text-[10px] md:px-4 md:text-[11px]"
+            className="touch-manipulation inline-flex h-10 min-h-[40px] w-10 min-w-[40px] shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 font-label text-primary ring-1 ring-primary/20 transition-all hover:bg-primary/20 active:scale-95 lg:h-auto lg:min-h-[44px] lg:w-auto lg:gap-1.5 lg:px-3.5 lg:py-2 xl:px-4"
             aria-label="Custom order"
+            title="Custom order"
           >
-            <span className="material-symbols-outlined text-[16px] leading-none sm:text-[18px]" aria-hidden>
-              edit_note
+            <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 14H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+            </svg>
+            <span className="hidden whitespace-nowrap text-[10px] font-bold uppercase tracking-widest xl:inline">
+              Custom order
             </span>
-            <span className="hidden whitespace-nowrap sm:inline">Custom order</span>
           </Link>
           <a
             href={CANONICAL_TEL_HREF}
-            className="header-phone-glow touch-manipulation inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-fuchsia-400/40 bg-black/35 px-2 py-2 font-mono text-fuchsia-100 ring-1 ring-fuchsia-400/25 sm:gap-1.5 sm:px-3 sm:py-2.5"
+            className="header-phone-glow touch-manipulation inline-flex h-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1 rounded-full border border-fuchsia-400/40 bg-black/35 px-2 py-2 font-mono text-fuchsia-100 ring-1 ring-fuchsia-400/25 lg:min-h-[44px] lg:px-3 lg:py-2.5"
             aria-label={`Call ${HEADER_PHONE_DISPLAY}`}
             title="Tap to call"
           >
-            <span
-              className="material-symbols-outlined shrink-0 text-[18px] leading-none text-fuchsia-200 sm:text-xl"
-              aria-hidden
-            >
-              call
-            </span>
-            <span className="hidden whitespace-nowrap text-sm font-bold tabular-nums sm:inline md:text-base">
+            <svg className="h-[18px] w-[18px] shrink-0 text-fuchsia-200 lg:h-5 lg:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
+            </svg>
+            <span className="hidden whitespace-nowrap text-xs font-bold tabular-nums lg:inline xl:text-sm">
               {HEADER_PHONE_DISPLAY}
             </span>
           </a>
-          <button
-            type="button"
-            onClick={() => scrollToId("site-footer")}
-            className="contact-header-btn relative flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 touch-manipulation items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 text-white shadow-[0_4px_20px_rgba(34,211,238,0.35)] ring-2 ring-cyan-200/40 transition-transform hover:scale-105 hover:shadow-[0_6px_28px_rgba(34,211,238,0.45)] active:scale-95 sm:h-12 sm:min-h-0 sm:w-12 md:h-14 md:w-14"
-            aria-label="Contact us — call, WhatsApp, email"
+          <a
+            href="/contact"
+            className="contact-header-btn relative hidden h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 text-white shadow-[0_4px_20px_rgba(34,211,238,0.35)] ring-2 ring-cyan-200/40 transition-transform hover:scale-105 active:scale-95 xl:flex xl:h-12 xl:w-12"
+            aria-label="Contact us on WhatsApp"
             title="Contact us"
           >
-            <span
-              className="material-symbols-outlined text-[24px] leading-none drop-shadow-md sm:text-[26px] md:text-[30px]"
-              aria-hidden
-            >
-              contact_mail
-            </span>
-          </button>
+            <svg className="h-5 w-5 drop-shadow-md" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+          </a>
           <a
             href={HEADER_WHATSAPP_HREF}
             target="_blank"
             rel="noopener noreferrer"
-            className="wa-header-btn relative flex h-11 min-h-[44px] w-11 min-w-[44px] touch-manipulation items-center justify-center rounded-full bg-[#25D366] text-white ring-2 ring-white/25 transition-transform hover:scale-105 active:scale-95 sm:h-12 sm:min-h-0 sm:w-12 md:h-14 md:w-14"
+            className="wa-header-btn relative flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-[#25D366] text-white ring-2 ring-white/25 transition-transform hover:scale-105 active:scale-95 lg:h-11 lg:w-11 xl:h-12 xl:w-12"
             aria-label="Chat on WhatsApp"
             title="WhatsApp"
           >
