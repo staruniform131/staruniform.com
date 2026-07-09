@@ -6,6 +6,7 @@ import Script from "next/script";
 import DeferredMaterialSymbols from "./components/DeferredMaterialSymbols";
 import "./globals.css";
 
+
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-headline",
