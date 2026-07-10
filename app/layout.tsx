@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 // Google Analytics 4 — staruniform.store web stream
-const GA_MEASUREMENT_ID = "G-242R80SJER";
+const GA_MEASUREMENT_ID = "G-242R80SJEF";
 // Google Ads conversion tag
 const GOOGLE_ADS_ID = "AW-1804975853";
 
