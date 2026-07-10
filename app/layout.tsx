@@ -32,9 +32,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Google Ads tag ID (from your Google Ads diagnostics screenshot).
-// If your Google Ads console shows a different ID, update it here.
-const GOOGLE_TAG_ID = "AW-1804975853";
+// Google Analytics 4 — staruniform.store web stream
+const GA_MEASUREMENT_ID = "G-242R80SJER";
+// Google Ads conversion tag
+const GOOGLE_ADS_ID = "AW-1804975853";
 
 export default function RootLayout({
   children,
@@ -48,6 +49,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://pub-e2e706ed2ae544689d07df5df488ae62.r2.dev" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
         <DeferredMaterialSymbols />
       </head>
       <body
@@ -55,18 +57,19 @@ export default function RootLayout({
       >
         {children}
 
-        {/* Google Ads / gtag - required for Google Ads diagnostics & conversion tracking */}
+        {/* Google tag (gtag.js) — GA4 + Google Ads via single loader */}
         <Script
           async
-          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`}
-          strategy="lazyOnload"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
         />
-        <Script id="google-ads-gtag" strategy="lazyOnload">
+        <Script id="google-gtag" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', '${GOOGLE_TAG_ID}');
+            gtag('config', '${GA_MEASUREMENT_ID}');
+            gtag('config', '${GOOGLE_ADS_ID}');
           `}
         </Script>
 
