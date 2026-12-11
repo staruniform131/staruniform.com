@@ -11,7 +11,7 @@ import {
 export function uniformRouteMetadata(slug: UniformRouteSlug): Metadata {
   const config = UNIFORM_CATEGORY_ROUTES[slug];
   return {
-    title: `${config.title} | Star Uniform`,
+    title: `${config.title} in Kolkata | Star Uniform`,
     description: config.metaDescription,
     alternates: { canonical: `/${slug}` },
   };

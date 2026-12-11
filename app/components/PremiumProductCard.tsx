@@ -1,6 +1,7 @@
 "use client";
 
 import CatalogueCoverImage from "./CatalogueCoverImage";
+import Icon from "./Icon";
 import type { CatalogVisual } from "../../lib/industryStockImages";
 
 type PremiumProductCardProps = {
@@ -71,7 +72,7 @@ export default function PremiumProductCard({
                 </span>
 
                 <span className="mobile-tap-hint pointer-events-none absolute bottom-2 right-2 flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-white/90 md:hidden">
-                  <span className="material-symbols-outlined text-sm">touch_app</span>
+                  <Icon name="touch_app" className="text-sm" />
                   Tap
                 </span>
               </div>
@@ -104,9 +105,7 @@ export default function PremiumProductCard({
             >
               <span className="relative z-10 flex items-center justify-center gap-1.5 md:gap-2">
                 Quote
-                <span className="material-symbols-outlined text-sm md:text-base transition-transform group-hover/btn:translate-x-0.5">
-                  arrow_forward
-                </span>
+                <Icon name="arrow_forward" className="text-sm transition-transform group-hover/btn:translate-x-0.5 md:text-base" />
               </span>
             </button>
           </div>

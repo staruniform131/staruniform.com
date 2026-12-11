@@ -1,6 +1,7 @@
 "use client";
 
 import CatalogueCoverImage from "./CatalogueCoverImage";
+import Icon from "./Icon";
 import type { LandingCatalogueCard } from "../../lib/landingTypes";
 import { resolveCatalogVisual } from "../../lib/industryStockImages";
 
@@ -114,9 +115,7 @@ export default function LandingCatalogBento({
                 </div>
                 <span className="pointer-events-none flex w-fit min-h-[44px] items-center gap-3 font-label text-sm font-bold uppercase tracking-widest text-primary transition-all group-hover:gap-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:min-h-0">
                   {cta}{" "}
-                  <span className="material-symbols-outlined drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                    arrow_forward
-                  </span>
+                  <Icon name="arrow_forward" className="text-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
                 </span>
               </div>
             ) : (

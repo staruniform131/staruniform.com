@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { trackLead } from "../../lib/analytics";
+import { normalizeIndianMobile } from "../../lib/phone";
 
-/** Set after a successful lead submit — blocks timed auto-opens (15s / 30s). */
+/** Set after a successful lead submit — blocks timed auto-opens (15s / 45s). */
 export const LEAD_POPUP_AUTO_BLOCK_KEY = "starUniform_leadCapture_autoBlock_v2";
 /** Session-only — user closed the popup without submitting. */
 export const LEAD_POPUP_SESSION_DISMISSED_KEY =
@@ -12,9 +14,9 @@ const LEGACY_LEAD_POPUP_DISMISSED_KEY = "popupDismissed";
 const V1_DISMISSED_KEY = "starUniform_leadCapture_v1_dismissed";
 
 /** Auto-popup waits this long after landing (ms). */
-export const LEAD_POPUP_DELAY_MS_FIRST = 5000;
+export const LEAD_POPUP_DELAY_MS_FIRST = 15000;
 /** Second chance if the visitor did not dismiss or submit. */
-export const LEAD_POPUP_DELAY_MS_SECOND = 25000;
+export const LEAD_POPUP_DELAY_MS_SECOND = 45000;
 
 /** Skip timed auto-opens if this browser already captured a lead (v2 key). */
 export function shouldSkipLeadAutoOpen(): boolean {
@@ -66,9 +68,8 @@ function validateName(value: string): string | null {
 function validatePhone(value: string): string | null {
   const v = value.trim();
   if (v.length === 0) return "Phone number is required";
-  if (/^\d{10}$/.test(v)) return null;
-  if (/^\+91-\d{10}$/.test(v)) return null;
-  return "Enter a valid 10-digit number";
+  if (normalizeIndianMobile(v)) return null;
+  return "Enter a valid 10-digit mobile number";
 }
 
 function isFormValid(name: string, phone: string): boolean {
@@ -159,7 +160,11 @@ export default function PopupForm({ isOpen, onClose }: PopupFormProps) {
       const response = await fetch("/api/submit-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), phone: phone.trim() }),
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: normalizeIndianMobile(phone) ?? phone.trim(),
+          source: "website_popup",
+        }),
       });
       let data: { success?: boolean; error?: string } = {};
       try {
@@ -178,6 +183,7 @@ export default function PopupForm({ isOpen, onClose }: PopupFormProps) {
       }
       setSuccess(true);
       persistLeadCaptureSuccess();
+      trackLead("website_popup");
       setName("");
       setPhone("");
       setNameError(null);
@@ -287,7 +293,7 @@ export default function PopupForm({ isOpen, onClose }: PopupFormProps) {
                     name="phone"
                     autoComplete="tel"
                     inputMode="tel"
-                    placeholder="9874563216"
+                    placeholder="10-digit mobile number"
                     value={phone}
                     onChange={(e) => handlePhoneChange(e.target.value)}
                     className={`w-full min-h-[48px] rounded-lg border border-slate-300 bg-white py-3 pl-12 pr-3 text-base text-slate-900 placeholder:text-slate-500 shadow-none outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 [&:-webkit-autofill]:[-webkit-text-fill-color:#0f172a] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgb(255,255,255)] ${

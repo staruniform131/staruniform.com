@@ -12,6 +12,7 @@ import MobileCategoryNav from "./components/MobileCategoryNav";
 import PremiumProductCard from "./components/PremiumProductCard";
 import HeroBackgroundSlideshow from "./components/HeroBackgroundSlideshow";
 import SiteLogo from "./components/SiteLogo";
+import Icon from "./components/Icon";
 import {
   LEAD_POPUP_DELAY_MS_FIRST,
   LEAD_POPUP_DELAY_MS_SECOND,
@@ -48,7 +49,7 @@ const INQUIRY_MAILTO_HREF = `mailto:${CANONICAL_EMAIL}?subject=${encodeURICompon
 const CANONICAL_PHONE_LABEL = "+91 81006 74659";
 /** Header tap-to-call display (same line as CANONICAL_TEL_HREF). */
 const HEADER_PHONE_DISPLAY = "8100674659";
-const CANONICAL_ADDRESS_TEXT = "131, CR Avenue near MG Road crossing";
+const CANONICAL_ADDRESS_TEXT = "M.G Road Crossing, Kolkata";
 const CANONICAL_ADDRESS_MAPS_HREF = "https://share.google/4XEdyrTRczKKkhl52";
 
 const WHY_CHOOSE = [
@@ -68,8 +69,8 @@ const WHY_CHOOSE = [
     icon: "schedule",
   },
   {
-    title: "Transparent pricing",
-    body: "Clear tiers and volume breaks — many clients see meaningful savings versus ad-hoc sourcing.",
+    title: "Up to 30% below market",
+    body: "Factory-direct pricing with volume breaks. Send your quantity on WhatsApp for a quote.",
     icon: "savings",
   },
 ] as const;
@@ -391,7 +392,7 @@ export default function HomeClient({
                 200+
               </span>
               <span className="mt-1 font-label text-[9px] uppercase leading-tight tracking-wider text-on-surface-variant sm:mt-2 sm:text-sm sm:tracking-widest">
-                Global customers
+                Business customers
               </span>
             </div>
             <div className="saas-stat-3d flex flex-col items-center rounded-xl px-2 py-5 text-center sm:rounded-2xl sm:px-6 sm:py-10">
@@ -407,7 +408,7 @@ export default function HomeClient({
                 30%
               </span>
               <span className="mt-1 font-label text-[9px] uppercase leading-tight tracking-wider text-on-surface-variant sm:mt-2 sm:text-sm sm:tracking-widest">
-                Cost savings
+                Below market price
               </span>
             </div>
           </div>
@@ -425,13 +426,13 @@ export default function HomeClient({
                   Uniforms by industry
                 </h2>
                 <p className="text-on-surface-variant max-w-md">
-                  Collections below mirror what you configure in Star Uniform — cover art, badges,
-                  and featured products stay in sync with your catalogue.
+                  Chef coats, waiter and front-office sets, housekeeping and bar uniforms. Pick
+                  your industry to see designs, then get a quote on WhatsApp.
                 </p>
               </div>
               <div className="hidden md:block">
                 <span className="text-primary font-bold tracking-widest text-xs uppercase">
-                  Live from Star Uniform
+                  Bulk orders · Logo branding
                 </span>
               </div>
             </div>
@@ -528,9 +529,7 @@ export default function HomeClient({
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {WHY_CHOOSE.map((item) => (
                 <div key={item.title} className="feature-card-3d rounded-2xl p-6">
-                  <span className="material-symbols-outlined text-3xl text-primary mb-3">
-                    {item.icon}
-                  </span>
+                  <Icon name={item.icon} className="mb-3 block text-3xl text-primary" />
                   <h3 className="font-headline text-lg font-bold text-on-surface">{item.title}</h3>
                   <p className="mt-2 text-sm text-on-surface-variant leading-relaxed">{item.body}</p>
                 </div>
@@ -584,7 +583,7 @@ export default function HomeClient({
                 rel="noopener noreferrer"
                 className="p-6 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors border-l-4 border-primary block"
               >
-                <span className="material-symbols-outlined text-primary mb-3">chat</span>
+                <Icon name="chat" className="mb-3 block text-2xl text-primary" />
                 <div className="font-bold text-on-surface">WhatsApp us</div>
                 <div className="text-on-surface-variant text-sm">
                   {storefront.whatsapp?.trim() || storefront.phone?.trim() || CANONICAL_PHONE_LABEL}
@@ -594,7 +593,7 @@ export default function HomeClient({
                 href={CANONICAL_TEL_HREF}
                 className="p-6 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors border-l-4 border-secondary block"
               >
-                <span className="material-symbols-outlined text-secondary mb-3">call</span>
+                <Icon name="call" className="mb-3 block text-2xl text-secondary" />
                 <div className="font-bold text-on-surface">Call direct</div>
                 <div className="text-on-surface-variant text-sm">{CANONICAL_PHONE_LABEL}</div>
               </a>
@@ -603,7 +602,7 @@ export default function HomeClient({
                 className="group block cursor-pointer rounded-xl border-l-4 border-tertiary bg-surface-container p-6 transition-colors hover:bg-surface-container-high sm:col-span-2 lg:col-span-1"
                 title={`Email ${CANONICAL_EMAIL}`}
               >
-                <span className="material-symbols-outlined mb-3 text-tertiary">mail</span>
+                <Icon name="mail" className="mb-3 block text-2xl text-tertiary" />
                 <div className="font-bold text-on-surface">Email inquiry</div>
                 <div className="break-all text-sm text-tertiary group-hover:underline group-hover:underline-offset-2">
                   {CANONICAL_EMAIL}
@@ -612,7 +611,7 @@ export default function HomeClient({
             </div>
             <div className="flex justify-center">
               <div className="flex items-center gap-4 text-on-surface text-sm text-left max-w-lg">
-                <span className="material-symbols-outlined text-error shrink-0">location_on</span>
+                <Icon name="location_on" className="text-2xl text-error" />
                 <span className="italic">
                   Address:{" "}
                   <a
@@ -665,9 +664,7 @@ export default function HomeClient({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container px-5 py-2.5 text-sm font-semibold text-on-surface transition-all hover:border-secondary hover:bg-surface-container-high hover:shadow-[0_0_16px_rgba(161,250,255,0.2)]"
             >
-              <span className="material-symbols-outlined text-[18px] text-secondary">
-                rate_review
-              </span>
+              <Icon name="rate_review" className="text-[18px] text-secondary" />
               Send Feedback
             </a>
             <div className="text-on-surface-variant font-label text-xs uppercase tracking-widest text-center md:text-right">

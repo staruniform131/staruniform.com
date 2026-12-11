@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import type { LandingStorefrontInfo } from "../../lib/fetchLandingData";
 import { whatsAppUrlFromStorefront } from "../../lib/siteContact";
+import { trackLead } from "../../lib/analytics";
+import { normalizeIndianMobile } from "../../lib/phone";
 
 type CustomOrderFormProps = {
   storefront: LandingStorefrontInfo;
@@ -31,9 +33,8 @@ const CATEGORY_OPTIONS = [
 function validatePhone(value: string): string | null {
   const v = value.trim();
   if (!v) return "Phone number is required";
-  if (/^\d{10}$/.test(v)) return null;
-  if (/^\+91-\d{10}$/.test(v)) return null;
-  return "Enter a valid 10-digit number";
+  if (normalizeIndianMobile(v)) return null;
+  return "Enter a valid 10-digit mobile number";
 }
 
 export default function CustomOrderForm({ storefront }: CustomOrderFormProps) {
@@ -88,7 +89,7 @@ export default function CustomOrderForm({ storefront }: CustomOrderFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: form.name.trim(),
-          phone: form.phone.trim(),
+          phone: normalizeIndianMobile(form.phone) ?? form.phone.trim(),
           company: form.company.trim() || undefined,
           email: form.email.trim() || undefined,
           category: form.category,
@@ -103,6 +104,7 @@ export default function CustomOrderForm({ storefront }: CustomOrderFormProps) {
         return;
       }
       setSuccess(true);
+      trackLead("custom_order_form");
     } catch {
       setSubmitError("Network error. Please try again.");
     } finally {

@@ -1,5 +1,7 @@
 "use client";
 
+import Icon from "./Icon";
+
 type MobileActionDockProps = {
   onQuote: () => void;
   waHref: string;
@@ -19,7 +21,7 @@ export default function MobileActionDock({
           onClick={onQuote}
           className="mobile-dock-primary flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold uppercase tracking-[0.15em] text-on-primary touch-manipulation active:scale-[0.98]"
         >
-          <span className="material-symbols-outlined text-lg">request_quote</span>
+          <Icon name="request_quote" className="text-lg" />
           Get quote
         </button>
         <a
@@ -38,7 +40,7 @@ export default function MobileActionDock({
           className="mobile-dock-icon flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/60 text-fuchsia-100 touch-manipulation active:scale-95"
           aria-label="Call us"
         >
-          <span className="material-symbols-outlined text-2xl">call</span>
+          <Icon name="call" className="text-2xl" />
         </a>
       </div>
     </div>
