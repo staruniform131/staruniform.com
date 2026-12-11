@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import LandingCatalogBento from "./components/LandingCatalogBento";
 import AmbientScene from "./components/AmbientScene";
 import CategoryPills from "./components/CategoryPills";
@@ -13,18 +13,17 @@ import PremiumProductCard from "./components/PremiumProductCard";
 import HeroBackgroundSlideshow from "./components/HeroBackgroundSlideshow";
 import SiteLogo from "./components/SiteLogo";
 import Icon from "./components/Icon";
-import {
-  LEAD_POPUP_DELAY_MS_FIRST,
-  LEAD_POPUP_DELAY_MS_SECOND,
-  markLeadPopupDismissedForSession,
-  shouldSkipLeadAutoOpen,
-} from "./components/PopupForm";
 import type { LandingData, LandingProductItem } from "../lib/fetchLandingData";
 import { resolveCatalogVisual } from "../lib/industryStockImages";
 import { collectHeroSlideshowImages } from "../lib/heroSlideshowImages";
 import { slugForCategoryName } from "../lib/uniformRoutes";
+import { openWhatsApp } from "../lib/analytics";
+import {
+  QUOTE_WA_MESSAGE,
+  productQuoteMessage,
+  whatsAppUrlFromStorefront,
+} from "../lib/siteContact";
 
-const PopupForm = dynamic(() => import("./components/PopupForm"), { ssr: false });
 const ProductImageLightbox = dynamic(() => import("./components/ProductImageLightbox"), {
   ssr: false,
 });
@@ -39,10 +38,7 @@ const fallbackProducts: LandingProductItem[] = [
 
 const DEFAULT_NAV = ["Hotel", "Restaurant", "Catering"];
 
-/** Header & footer — India +91 8100674659 */
-const HEADER_WHATSAPP_HREF = "https://wa.me/918100674659";
 const CANONICAL_TEL_HREF = "tel:+918100674659";
-const CANONICAL_WA_HREF = HEADER_WHATSAPP_HREF;
 const CANONICAL_EMAIL = "staruniform118@gmail.com";
 /** Opens default mail client (subject prefilled). */
 const INQUIRY_MAILTO_HREF = `mailto:${CANONICAL_EMAIL}?subject=${encodeURIComponent("Star Uniform — inquiry")}`;
@@ -96,19 +92,6 @@ const TESTIMONIALS = [
   },
 ] as const;
 
-function digitsForWhatsApp(value: string): string | null {
-  const d = value.replace(/\D/g, "");
-  return d.length >= 8 ? d : null;
-}
-
-function whatsappHref(whatsapp: string, phone: string): string | null {
-  return (
-    digitsForWhatsApp(whatsapp || "") ||
-    digitsForWhatsApp(phone || "") ||
-    null
-  );
-}
-
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 }
@@ -125,32 +108,11 @@ export default function HomeClient({
   products: productsFromServer,
 }: LandingData) {
   const router = useRouter();
-  const [showPopup, setShowPopup] = useState(false);
   const [imageLightbox, setImageLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
   const [catalogCategory, setCatalogCategory] = useState("All");
   const [visibleProductCount, setVisibleProductCount] = useState(INITIAL_PRODUCT_BATCH);
-
-  useEffect(() => {
-    const openIfAllowed = () => {
-      if (shouldSkipLeadAutoOpen()) return;
-      setShowPopup(true);
-    };
-
-    const id1 = window.setTimeout(openIfAllowed, LEAD_POPUP_DELAY_MS_FIRST);
-    const id2 = window.setTimeout(openIfAllowed, LEAD_POPUP_DELAY_MS_SECOND);
-
-    return () => {
-      window.clearTimeout(id1);
-      window.clearTimeout(id2);
-    };
-  }, []);
-
-  const closeLeadPopup = useCallback(() => {
-    markLeadPopupDismissedForSession();
-    setShowPopup(false);
-  }, []);
 
   const products = useMemo(
     () => normalizeProducts(productsFromServer),
@@ -185,9 +147,7 @@ export default function HomeClient({
   );
 
   const navItems = catalogCategories.length > 0 ? catalogCategories : DEFAULT_NAV;
-  const waDigits = whatsappHref(storefront.whatsapp, storefront.phone);
-  const waLink = waDigits ? `https://wa.me/${waDigits}` : null;
-  const primaryWaLink = waLink || CANONICAL_WA_HREF;
+  const quoteWaHref = whatsAppUrlFromStorefront(storefront, QUOTE_WA_MESSAGE);
   const brandName =
     storefront.business_name?.trim() || "Star Uniform";
   const addressLine =
@@ -291,7 +251,7 @@ export default function HomeClient({
             </svg>
           </a>
           <a
-            href={HEADER_WHATSAPP_HREF}
+            href={quoteWaHref}
             target="_blank"
             rel="noopener noreferrer"
             className="wa-header-btn relative flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-[#25D366] text-white ring-2 ring-white/25 transition-transform hover:scale-105 active:scale-95 lg:h-11 lg:w-11 xl:h-12 xl:w-12"
@@ -366,13 +326,15 @@ export default function HomeClient({
               })}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-              <button
-                type="button"
-                onClick={() => setShowPopup(true)}
-                className="saas-cta-3d min-h-[52px] w-full touch-manipulation rounded-2xl px-8 py-3.5 text-sm font-bold uppercase tracking-widest text-on-primary sm:w-auto sm:rounded-full sm:px-10 sm:py-4"
+              <a
+                href={quoteWaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get quote on WhatsApp (hero)"
+                className="flex min-h-[52px] w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-8 py-3.5 text-sm font-bold uppercase tracking-widest text-white shadow-[0_8px_30px_rgba(37,211,102,0.35)] transition-transform active:scale-[0.98] sm:w-auto sm:rounded-full sm:px-10 sm:py-4"
               >
-                Get Your Quote
-              </button>
+                Get quote on WhatsApp
+              </a>
               <button
                 type="button"
                 onClick={() => scrollToId("products")}
@@ -489,7 +451,15 @@ export default function HomeClient({
                     onZoom={() =>
                       setImageLightbox({ src: visual.src, alt: imageLabel })
                     }
-                    onQuote={() => setShowPopup(true)}
+                    onQuote={() =>
+                      openWhatsApp(
+                        whatsAppUrlFromStorefront(
+                          storefront,
+                          productQuoteMessage(product.category || "custom", product.sku),
+                        ),
+                        `product ${product.sku}`,
+                      )
+                    }
                   />
                 );
               })}
@@ -578,7 +548,7 @@ export default function HomeClient({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 text-left">
               <a
-                href={primaryWaLink}
+                href={quoteWaHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-6 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors border-l-4 border-primary block"
@@ -682,13 +652,7 @@ export default function HomeClient({
         />
       ) : null}
 
-      <MobileActionDock
-        onQuote={() => setShowPopup(true)}
-        waHref={primaryWaLink}
-        telHref={CANONICAL_TEL_HREF}
-      />
-
-      <PopupForm isOpen={showPopup} onClose={closeLeadPopup} />
+      <MobileActionDock waHref={quoteWaHref} telHref={CANONICAL_TEL_HREF} />
     </div>
   );
 }

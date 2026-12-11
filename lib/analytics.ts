@@ -37,3 +37,12 @@ export function trackLead(source: string) {
     /* ignore */
   }
 }
+
+/**
+ * Opens a WhatsApp chat from a button (not a link) and records it as a
+ * Contact, so buttons count the same as WhatsApp links.
+ */
+export function openWhatsApp(href: string, placement: string) {
+  trackContact("whatsapp", placement);
+  window.open(href, "_blank", "noopener,noreferrer");
+}

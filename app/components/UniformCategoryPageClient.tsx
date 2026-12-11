@@ -6,7 +6,6 @@ import AmbientScene from "./AmbientScene";
 import MobileActionDock from "./MobileActionDock";
 import PremiumProductCard from "./PremiumProductCard";
 import ProductImageLightbox from "./ProductImageLightbox";
-import PopupForm from "./PopupForm";
 import SiteLogo from "./SiteLogo";
 import type { LandingData, LandingProductItem } from "../../lib/fetchLandingData";
 import { resolveCatalogVisual } from "../../lib/industryStockImages";
@@ -15,7 +14,8 @@ import {
   UNIFORM_CATEGORY_ROUTES,
   type UniformRouteConfig,
 } from "../../lib/uniformRoutes";
-import { whatsAppUrlFromStorefront } from "../../lib/siteContact";
+import { productQuoteMessage, whatsAppUrlFromStorefront } from "../../lib/siteContact";
+import { openWhatsApp } from "../../lib/analytics";
 
 type UniformCategoryPageClientProps = LandingData & {
   config: UniformRouteConfig;
@@ -32,7 +32,6 @@ export default function UniformCategoryPageClient({
   products: productsFromServer,
   storefront,
 }: UniformCategoryPageClientProps) {
-  const [showPopup, setShowPopup] = useState(false);
   const [imageLightbox, setImageLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
@@ -56,7 +55,7 @@ export default function UniformCategoryPageClient({
 
   const waHref = whatsAppUrlFromStorefront(
     storefront,
-    `Hi Star Uniform, I'm interested in ${config.title}.`,
+    `Hi Star Uniform, I'd like a quote for ${config.title}. (from website)`,
   );
   const brandName = storefront.business_name?.trim() || "Star Uniform";
 
@@ -108,13 +107,15 @@ export default function UniformCategoryPageClient({
                 {config.description}
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => setShowPopup(true)}
-                  className="saas-cta-3d min-h-[48px] rounded-2xl px-8 py-3 text-sm font-bold uppercase tracking-widest text-on-primary sm:rounded-full"
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Get quote on WhatsApp (${config.title})`}
+                  className="flex min-h-[48px] items-center justify-center rounded-2xl bg-[#25D366] px-8 py-3 text-sm font-bold uppercase tracking-widest text-white sm:rounded-full"
                 >
-                  Get a quote
-                </button>
+                  Get quote on WhatsApp
+                </a>
                 <Link
                   href="/custom-orders"
                   className="min-h-[48px] rounded-2xl border border-outline-variant/60 bg-surface-container/50 px-8 py-3 text-center text-sm font-bold uppercase tracking-widest text-on-surface sm:rounded-full"
@@ -184,7 +185,15 @@ export default function UniformCategoryPageClient({
                       onZoom={() =>
                         setImageLightbox({ src: visual.src, alt: imageLabel })
                       }
-                      onQuote={() => setShowPopup(true)}
+                      onQuote={() =>
+                        openWhatsApp(
+                          whatsAppUrlFromStorefront(
+                            storefront,
+                            productQuoteMessage(product.category || config.category, product.sku),
+                          ),
+                          `product ${product.sku}`,
+                        )
+                      }
                     />
                   );
                 })}
@@ -195,25 +204,21 @@ export default function UniformCategoryPageClient({
                   New styles for this category are being added. Request a quote and our team will
                   share options.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setShowPopup(true)}
-                  className="saas-cta-3d mt-4 rounded-full px-8 py-3 text-sm font-bold uppercase tracking-widest text-on-primary"
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex rounded-full bg-[#25D366] px-8 py-3 text-sm font-bold uppercase tracking-widest text-white"
                 >
-                  Request quote
-                </button>
+                  Ask on WhatsApp
+                </a>
               </div>
             )}
           </div>
         </section>
       </main>
 
-      <MobileActionDock
-        onQuote={() => setShowPopup(true)}
-        waHref={waHref}
-        telHref="tel:+918100674659"
-      />
-      <PopupForm isOpen={showPopup} onClose={() => setShowPopup(false)} />
+      <MobileActionDock waHref={waHref} telHref="tel:+918100674659" />
       {imageLightbox ? (
         <ProductImageLightbox
           src={imageLightbox.src}

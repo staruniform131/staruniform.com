@@ -25,3 +25,11 @@ export function whatsAppUrlFromStorefront(
 
 export const CONTACT_WA_MESSAGE =
   "Hi Star Uniform, I would like to discuss uniforms for my team.";
+
+/** Pre-filled text for every "Get quote" tap — tells the sales team it came from the website. */
+export const QUOTE_WA_MESSAGE =
+  "Hi Star Uniform, I'd like a quote for uniforms. (from website)";
+
+export function productQuoteMessage(category: string, sku: string): string {
+  return `Hi Star Uniform, I'd like a quote for ${category} uniform ${sku}. (from website)`;
+}
